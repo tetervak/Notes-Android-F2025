@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Matches any document in the 'notes' collection
+    match /notes/{noteId} {
+      // Allow read and write access only for authenticated users
+      // where the note's userId matches the user's UID.
+      allow read, write: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/notes/$(noteId)).data.userId;
+
+      // When creating a new note, the userId must match the creator's UID.
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+    }
+  }
+}
